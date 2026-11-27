@@ -23,6 +23,24 @@ export const RACE_OPTIONS: readonly RaceOption[] = [
   { id: 'MARATHON', label: 'Marathon', km: RACE_DISTANCES.MARATHON },
 ]
 
+/** What the distance selector holds: a preset race or a custom distance. */
+export type DistanceSelection = RaceId | 'custom'
+
+export function isDistanceSelection(value: unknown): value is DistanceSelection {
+  return value === 'custom' || (typeof value === 'string' && Object.prototype.hasOwnProperty.call(RACE_DISTANCES, value))
+}
+
+/** Formats km for display: whole km as `5`, fractional ones with up to 4 decimals (`21.0975`). */
+export function formatKm(km: number): string {
+  return Number.isInteger(km) ? String(km) : String(Number(km.toFixed(4)))
+}
+
+/** Human label for a distance, e.g. `10K (10 km)`, `Half Marathon (21.0975 km)`, `Custom (15 km)`. */
+export function describeDistance(selection: DistanceSelection, km: number): string {
+  const label = selection === 'custom' ? 'Custom' : RACE_OPTIONS.find((r) => r.id === selection)!.label
+  return `${label} (${formatKm(km)} km)`
+}
+
 /** Upper limit for a custom distance, in km (sanity check for typos). */
 export const MAX_CUSTOM_DISTANCE_KM = 1000
 /** Lower limit for a custom distance, in km (1 m, matching the input's 0.001 step). */

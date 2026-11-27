@@ -20,6 +20,7 @@ user stories.
 
 - ✅ **Target pace calculator (US-01):** preset or custom distance; pace in `min/km` and speed in `km/h` from distance + target time, with input validation.
 - ✅ **Split strategy and km breakdown (US-02):** toggle between **Even Split** (the same pace every km) and **Negative Split** (a faster second half, 1–5%). The table shows split pace, split time and cumulative `hh:mm:ss` for every km, including the final partial km (21.0975 / 42.195), and always adds up exactly to the target time.
+- ✅ **Saved plans and copyable summary (US-03):** save race plans by name (e.g. "Santander 10K") in the browser's `localStorage`, then compare, load or delete them. **Copy race plan** puts a clean text summary with every split on the clipboard and shows a "Copied!" confirmation.
 - Supported distances: 5K, 10K, Half Marathon (21.0975 km) and Marathon (42.195 km).
 - Responsive, mobile-first UI.
 
@@ -94,12 +95,13 @@ A human approves every plan and every merge. The AI proposes, implements and ver
 
 **Status:** the base project is in place. The Vue 3 + Vite + TypeScript + Tailwind skeleton,
 the Vitest setup, Docker, the DevContainer and the Vercel config all build and pass tests.
-The MVP is feature-complete: US-01 (pace calculator) and US-02 (Even/Negative Split with km breakdown) are implemented and fully unit-tested.
+The MVP is feature-complete: US-01 (pace calculator), US-02 (Even/Negative Split with km breakdown) and US-03 (saved plans and copyable summary) are implemented and fully unit-tested.
 
 **Next steps:**
 
 1. ~~Scaffold Vue 3 + Vite + TypeScript + Tailwind CSS + Vitest, Docker and the DevContainer.~~ Done.
 2. ~~`feature/pace-calculator`: US-01.~~ Done.
 3. ~~`feature/split-strategy`: US-02 (Even and Negative Split + km table).~~ Done.
-4. Deploy `main` to Vercel.
-5. Backlog: `feature/gpx-elevation`, US-04.
+4. ~~`feature/saved-plans`: US-03 (saved plans + copy race plan).~~ Done.
+5. Deploy `main` to Vercel.
+6. Backlog: `feature/gpx-elevation`, US-04.

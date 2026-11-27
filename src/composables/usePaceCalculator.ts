@@ -2,9 +2,10 @@ import { computed, readonly, ref, type ComputedRef, type DeepReadonly, type Ref 
 import {
   RACE_DISTANCES,
   validateCustomDistance,
+  type DistanceSelection,
   type DistanceValidationError,
-  type RaceId,
 } from '@/domain/distances'
+import type { PlanConfig } from '@/domain/plans'
 import { calculatePace, formatPace, formatSpeed } from '@/domain/pace'
 import {
   DEFAULT_NEGATIVE_PERCENT,
@@ -15,7 +16,7 @@ import {
 } from '@/domain/splits'
 import { toTotalSeconds, validateTime, type TimeParts, type TimeValidationError } from '@/domain/time'
 
-export type DistanceSelection = RaceId | 'custom'
+export type { DistanceSelection }
 
 export interface FormattedPace {
   pace: string
@@ -50,6 +51,13 @@ export interface PaceCalculator {
   selectStrategy: (value: Strategy) => void
   /** @throws {PaceError} if the percentage is outside 0–10. */
   setNegativePercent: (value: number) => void
+  /** The current inputs, ready to be saved as a plan. */
+  currentConfig: ComputedRef<PlanConfig>
+  /**
+   * Loads a saved plan's inputs into the calculator.
+   * @throws {PaceError} if its negative-split percentage is outside 0–10.
+   */
+  applyConfig: (config: PlanConfig) => void
 }
 
 /**
@@ -143,6 +151,30 @@ export function usePaceCalculator(initial: DistanceSelection = '10K'): PaceCalcu
     negativePercent.value = value
   }
 
+  const currentConfig = computed<PlanConfig>(() => ({
+    selection: selection.value,
+    customKm: customKm.value,
+    hours: hours.value,
+    minutes: minutes.value,
+    seconds: seconds.value,
+    strategy: strategy.value,
+    negativePercent: negativePercent.value,
+  }))
+
+  function applyConfig(config: PlanConfig): void {
+    assertNegativePercent(config.negativePercent)
+    selection.value = config.selection
+    customKm.value = config.customKm
+    hours.value = config.hours
+    minutes.value = config.minutes
+    seconds.value = config.seconds
+    strategy.value = config.strategy
+    negativePercent.value = config.negativePercent
+    // Show any errors right away: a loaded plan counts as user input.
+    timeTouched.value = true
+    customTouched.value = config.selection === 'custom'
+  }
+
   return {
     selection: readonly(selection),
     customKm: readonly(customKm),
@@ -161,5 +193,7 @@ export function usePaceCalculator(initial: DistanceSelection = '10K'): PaceCalcu
     setTimePart,
     selectStrategy,
     setNegativePercent,
+    currentConfig,
+    applyConfig,
   }
 }
