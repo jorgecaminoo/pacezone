@@ -1,32 +1,62 @@
 <script setup lang="ts">
-import { RACE_OPTIONS } from '@/domain/distances'
+import DistanceSelector from '@/components/DistanceSelector.vue'
+import PaceResult from '@/components/PaceResult.vue'
+import TimeInput from '@/components/TimeInput.vue'
+import { usePaceCalculator } from '@/composables/usePaceCalculator'
 
 const title = import.meta.env.VITE_APP_TITLE ?? 'PaceZone'
+
+const {
+  selection,
+  customKm,
+  hours,
+  minutes,
+  seconds,
+  result,
+  visibleTimeErrors,
+  visibleDistanceError,
+  selectDistance,
+  setCustomKm,
+  setTimePart,
+} = usePaceCalculator()
 </script>
 
 <template>
-  <main class="min-h-screen bg-slate-50 px-4 py-12 text-slate-900">
-    <div class="mx-auto max-w-xl rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
-      <h1 class="text-3xl font-bold tracking-tight text-orange-600">{{ title }}</h1>
-      <p class="mt-2 text-slate-600">
-        Target race pace and km-by-km pacing strategies for recreational runners.
-      </p>
+  <div class="min-h-screen bg-slate-100 text-slate-900">
+    <header class="bg-slate-900 text-white">
+      <div class="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4">
+        <span class="grid size-9 place-items-center rounded-lg bg-orange-500 font-black" aria-hidden="true">PZ</span>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">{{ title }}</h1>
+          <p class="text-xs text-slate-400">Race pace calculator</p>
+        </div>
+      </div>
+    </header>
 
-      <h2 class="mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500">
-        Supported distances
-      </h2>
-      <ul class="mt-3 grid grid-cols-2 gap-3" data-testid="race-list">
-        <li
-          v-for="race in RACE_OPTIONS"
-          :key="race.id"
-          class="rounded-lg border border-slate-200 px-4 py-3"
-        >
-          <span class="block font-medium">{{ race.label }}</span>
-          <span class="text-sm text-slate-500">{{ race.km }} km</span>
-        </li>
-      </ul>
+    <main class="mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-5">
+      <section
+        class="space-y-8 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 lg:col-span-3"
+        aria-label="Race details"
+      >
+        <DistanceSelector
+          :selection="selection"
+          :custom-km="customKm"
+          :error="visibleDistanceError"
+          @select="selectDistance"
+          @update:custom-km="setCustomKm"
+        />
+        <TimeInput
+          :hours="hours"
+          :minutes="minutes"
+          :seconds="seconds"
+          :errors="visibleTimeErrors"
+          @update="setTimePart"
+        />
+      </section>
 
-      <p class="mt-8 text-sm text-slate-400">Pace calculator coming soon.</p>
-    </div>
-  </main>
+      <div class="rounded-2xl bg-slate-900 p-6 shadow-sm lg:col-span-2">
+        <PaceResult :result="result" />
+      </div>
+    </main>
+  </div>
 </template>

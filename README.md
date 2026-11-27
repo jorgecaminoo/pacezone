@@ -18,7 +18,7 @@ user stories.
 
 ### MVP
 
-- **Target pace calculator (US-01):** pace in `min/km` and speed in `km/h` from distance + target time, with input validation.
+- ✅ **Target pace calculator (US-01):** preset or custom distance; pace in `min/km` and speed in `km/h` from distance + target time, with input validation.
 - **Even Split strategy (US-02):** the same pace for every kilometer, with cumulative times and the final partial kilometer handled correctly.
 - **Negative Split strategy (US-03):** a slower first half and faster second half, with a configurable percentage, that still hits the target time.
 - Supported distances: 5K, 10K, Half Marathon (21.0975 km) and Marathon (42.195 km).
@@ -95,12 +95,12 @@ A human approves every plan and every merge. The AI proposes, implements and ver
 
 **Status:** the base project is in place. The Vue 3 + Vite + TypeScript + Tailwind skeleton,
 the Vitest setup, Docker, the DevContainer and the Vercel config all build and pass tests.
-No pace features yet.
+US-01 (pace calculator) is implemented and fully unit-tested.
 
 **Next steps:**
 
 1. ~~Scaffold Vue 3 + Vite + TypeScript + Tailwind CSS + Vitest, Docker and the DevContainer.~~ Done.
-2. `feature/pace-calculator`: US-01.
+2. ~~`feature/pace-calculator`: US-01.~~ Done.
 3. `feature/even-split`: US-02.
 4. `feature/negative-split`: US-03.
 5. Deploy `main` to Vercel.
