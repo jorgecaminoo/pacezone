@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { formatPace } from '@/domain/pace'
+import { formatKm } from '@/domain/distances'
 import type { Split, Strategy } from '@/domain/splits'
 import { formatDuration } from '@/domain/time'
 
@@ -10,11 +11,6 @@ const props = defineProps<{
 }>()
 
 const last = computed(() => props.splits.at(-1) ?? null)
-
-/** Kilometer mark as shown in the table: whole km as `5`, partial ones as `21.0975`. */
-function formatKm(km: number): string {
-  return Number.isInteger(km) ? String(km) : String(Number(km.toFixed(4)))
-}
 
 const HALF_LABELS: Record<Split['half'], string> = {
   first: 'first half',

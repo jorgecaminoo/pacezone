@@ -67,6 +67,28 @@ Acceptance criteria:
 > US-02 originally covered only Even Split, and Negative Split was a separate US-03. The two
 > were merged into this story when it was implemented.
 
+#### US-03 — Saved race plans and copyable summary
+
+**As a** runner,
+**I want** to save my race plans in the browser and copy a formatted pace summary,
+**so that** I can compare goals and keep my race-day splits handy.
+
+Acceptance criteria:
+
+- A name input and a **Save plan** button store the current race configuration (distance,
+  target time, strategy and percentage) in `localStorage` under a custom name, e.g.
+  "Santander 10K". Names are required, at most 40 characters. Saving again under the same name
+  (ignoring case) updates that plan. Up to 50 plans are kept.
+- A saved-plans list shows each plan's key stats (distance, target time, average pace, strategy,
+  date saved) with **Load**, which restores it into the calculator, and **Delete**, which asks for
+  confirmation inline.
+- A one-click **Copy race plan** button copies a clean text summary (race name, distance, target
+  time, average pace, strategy and every split) to the clipboard. It shows **"Copied!"** for
+  2 seconds, or "Couldn't copy" if the browser refuses.
+- Plans never leave the browser. If storage is unavailable (private mode, full, blocked), the app
+  keeps plans for the session and shows a warning. Corrupt stored data is ignored, never crashes
+  the app.
+
 ### Backlog
 
 #### US-04 — GPX elevation import
@@ -80,7 +102,8 @@ apply a grade-adjusted pace model. Not part of the MVP.
 
 ## Out of scope (MVP)
 
-- User accounts, authentication or cloud persistence.
+- User accounts, authentication or cloud persistence. Saved plans live only in the browser's
+  `localStorage` and are not synced between devices.
 - Any backend or external API.
 - Heart-rate, power or training-plan features.
 - Native mobile apps (the web app must be responsive instead).

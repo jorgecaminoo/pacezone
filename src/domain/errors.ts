@@ -15,6 +15,10 @@ export type ValidationCode =
   | 'INVALID_SPEED'
   | 'INVALID_DURATION'
   | 'NEGATIVE_PERCENT_OUT_OF_RANGE'
+  | 'PLAN_NAME_REQUIRED'
+  | 'PLAN_NAME_TOO_LONG'
+  | 'PLAN_INVALID'
+  | 'PLAN_LIMIT_REACHED'
 
 /** Thrown by domain calculations when called with invalid input. */
 export class PaceError extends Error {

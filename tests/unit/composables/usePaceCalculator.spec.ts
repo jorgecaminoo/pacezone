@@ -170,6 +170,81 @@ describe('usePaceCalculator', () => {
     })
   })
 
+  describe('plan config', () => {
+    it('exposes the current inputs as a plan config', () => {
+      const calc = usePaceCalculator()
+      calc.selectDistance('custom')
+      calc.setCustomKm(15)
+      calc.setTimePart('hours', 1)
+      calc.setTimePart('minutes', 15)
+      calc.selectStrategy('negative')
+      calc.setNegativePercent(3)
+      expect(calc.currentConfig.value).toEqual({
+        selection: 'custom',
+        customKm: 15,
+        hours: 1,
+        minutes: 15,
+        seconds: null,
+        strategy: 'negative',
+        negativePercent: 3,
+      })
+    })
+
+    it('applies a saved config and recalculates', () => {
+      const calc = usePaceCalculator()
+      calc.applyConfig({
+        selection: 'MARATHON',
+        customKm: null,
+        hours: 3,
+        minutes: 30,
+        seconds: 0,
+        strategy: 'negative',
+        negativePercent: 2,
+      })
+      expect(calc.selection.value).toBe('MARATHON')
+      expect(calc.result.value).toMatchObject({ pace: '4:59', speed: '12.06' })
+      expect(calc.splits.value).toHaveLength(43)
+      expect(calc.splits.value[0]!.durationSeconds).toBe(302)
+    })
+
+    it('round-trips: applying currentConfig to another calculator gives the same result', () => {
+      const a = usePaceCalculator()
+      a.selectDistance('HALF_MARATHON')
+      a.setTimePart('hours', 1)
+      a.setTimePart('minutes', 47)
+      a.setTimePart('seconds', 13)
+      const b = usePaceCalculator()
+      b.applyConfig(a.currentConfig.value)
+      expect(b.result.value).toEqual(a.result.value)
+      expect(b.splits.value).toEqual(a.splits.value)
+    })
+
+    it('shows errors right away when a loaded config is invalid', () => {
+      const calc = usePaceCalculator()
+      calc.applyConfig({
+        selection: 'custom',
+        customKm: 0,
+        hours: null,
+        minutes: 75,
+        seconds: null,
+        strategy: 'even',
+        negativePercent: 2,
+      })
+      expect(calc.visibleDistanceError.value?.code).toBe('DISTANCE_NOT_POSITIVE')
+      expect(calc.visibleTimeErrors.value[0]?.code).toBe('MINUTES_OUT_OF_RANGE')
+    })
+
+    it('rejects a config with an out-of-range percentage without changing anything', () => {
+      const calc = usePaceCalculator()
+      calc.setTimePart('minutes', 50)
+      expect(() =>
+        calc.applyConfig({ selection: '5K', customKm: null, hours: null, minutes: 20, seconds: null, strategy: 'negative', negativePercent: 50 }),
+      ).toThrow(expect.objectContaining({ code: 'NEGATIVE_PERCENT_OUT_OF_RANGE' }))
+      expect(calc.selection.value).toBe('10K')
+      expect(calc.minutes.value).toBe(50)
+    })
+  })
+
   describe('time validation', () => {
     it('shows the zero-time error after the user edits and clears the time', () => {
       const calc = usePaceCalculator()
