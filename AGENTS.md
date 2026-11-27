@@ -31,6 +31,7 @@ pacezone/
 │   ├── agents/            # code-reviewer.md, tester.md
 │   └── skills/test-all/   # SKILL.md
 ├── .devcontainer/         # devcontainer.json
+├── docker/                # nginx.conf for the production image
 ├── docs/                  # mvp-scope.md and other docs
 ├── public/
 ├── src/
@@ -42,7 +43,9 @@ pacezone/
 ├── tests/
 │   └── unit/              # Vitest specs, mirroring src/ (e.g. tests/unit/domain/pace.spec.ts)
 ├── .env.example
-├── Dockerfile
+├── Dockerfile             # dev / build / prod (nginx) stages
+├── docker-compose.yml     # app (dev, :5173) and web (prod profile, :8080)
+├── vercel.json            # Vite framework, output dist/
 ├── AGENTS.md
 ├── CLAUDE.md
 └── README.md

@@ -30,7 +30,7 @@ user stories.
 
 ## How to run it
 
-> The application code is not written yet. These are the planned commands.
+Requirements: Node.js 22.12+ (developed on Node 26) or Docker.
 
 ### Option A — DevContainer (recommended)
 
@@ -46,11 +46,11 @@ user stories.
 ### Option B — Docker
 
 ```bash
-docker build -t pacezone .
-docker run --rm -p 5173:5173 pacezone
+docker compose up --build                      # dev server at http://localhost:5173
+docker compose --profile prod up --build web   # production build via nginx at http://localhost:8080
 ```
 
-### Option C — Local Node.js (v20+)
+### Option C — Local Node.js
 
 ```bash
 npm install
@@ -62,9 +62,10 @@ npm run preview    # preview the production build
 ### Tests
 
 ```bash
-npm run test           # Vitest in watch mode
-npm run test:run       # single run
+npm test               # single run
+npm run test:watch     # watch mode
 npm run test:coverage  # with coverage report
+npm run type-check     # vue-tsc type-check
 ```
 
 ### Environment variables
@@ -92,12 +93,13 @@ A human approves every plan and every merge. The AI proposes, implements and ver
 
 ## Status and next steps
 
-**Status:** project setup. The scope, documentation, agent rules and Claude tooling are in place.
-No application code yet.
+**Status:** the base project is in place. The Vue 3 + Vite + TypeScript + Tailwind skeleton,
+the Vitest setup, Docker, the DevContainer and the Vercel config all build and pass tests.
+No pace features yet.
 
 **Next steps:**
 
-1. Scaffold Vue 3 + Vite + TypeScript + Tailwind CSS + Vitest; add `.gitignore`, `.env.example`, `Dockerfile` and `.devcontainer/`.
+1. ~~Scaffold Vue 3 + Vite + TypeScript + Tailwind CSS + Vitest, Docker and the DevContainer.~~ Done.
 2. `feature/pace-calculator`: US-01.
 3. `feature/even-split`: US-02.
 4. `feature/negative-split`: US-03.
