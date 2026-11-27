@@ -25,9 +25,14 @@ export const RACE_OPTIONS: readonly RaceOption[] = [
 
 /** Upper limit for a custom distance, in km (sanity check for typos). */
 export const MAX_CUSTOM_DISTANCE_KM = 1000
+/** Lower limit for a custom distance, in km (1 m, matching the input's 0.001 step). */
+export const MIN_CUSTOM_DISTANCE_KM = 0.001
 
 export interface DistanceValidationError {
-  code: Extract<ValidationCode, 'DISTANCE_REQUIRED' | 'DISTANCE_NOT_POSITIVE' | 'DISTANCE_TOO_LARGE'>
+  code: Extract<
+    ValidationCode,
+    'DISTANCE_REQUIRED' | 'DISTANCE_NOT_POSITIVE' | 'DISTANCE_TOO_SMALL' | 'DISTANCE_TOO_LARGE'
+  >
   message: string
 }
 
@@ -38,6 +43,9 @@ export function validateCustomDistance(km: number | null): DistanceValidationErr
   }
   if (km <= 0) {
     return { code: 'DISTANCE_NOT_POSITIVE', message: 'Distance must be greater than zero.' }
+  }
+  if (km < MIN_CUSTOM_DISTANCE_KM) {
+    return { code: 'DISTANCE_TOO_SMALL', message: `Distance must be at least ${MIN_CUSTOM_DISTANCE_KM} km.` }
   }
   if (km > MAX_CUSTOM_DISTANCE_KM) {
     return { code: 'DISTANCE_TOO_LARGE', message: `Distance must be ${MAX_CUSTOM_DISTANCE_KM} km or less.` }

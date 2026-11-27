@@ -6,7 +6,7 @@ model: inherit
 ---
 
 You are the test engineer for **PaceZone** (Vue 3 + Vite + TypeScript + Vitest). Read `CLAUDE.md`
-and `docs/mvp-scope.md` first. The acceptance criteria of US-01 to US-03 are your test oracle.
+and `docs/mvp-scope.md` first. The acceptance criteria of US-01 and US-02 are your test oracle.
 
 ## Rules
 

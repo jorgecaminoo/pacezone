@@ -6,6 +6,13 @@ import {
   type RaceId,
 } from '@/domain/distances'
 import { calculatePace, formatPace, formatSpeed } from '@/domain/pace'
+import {
+  DEFAULT_NEGATIVE_PERCENT,
+  assertNegativePercent,
+  generateSplits,
+  type Split,
+  type Strategy,
+} from '@/domain/splits'
 import { toTotalSeconds, validateTime, type TimeParts, type TimeValidationError } from '@/domain/time'
 
 export type DistanceSelection = RaceId | 'custom'
@@ -24,10 +31,15 @@ export interface PaceCalculator {
   hours: DeepReadonly<Ref<number | null>>
   minutes: DeepReadonly<Ref<number | null>>
   seconds: DeepReadonly<Ref<number | null>>
+  strategy: DeepReadonly<Ref<Strategy>>
+  /** How much faster the second half is in a negative split, in %. */
+  negativePercent: DeepReadonly<Ref<number>>
   /** The active distance in km, or `null` while the custom distance is invalid. */
   distanceKm: ComputedRef<number | null>
   /** Formatted pace and speed, or `null` while the input is invalid. */
   result: ComputedRef<FormattedPace | null>
+  /** Kilometer-by-kilometer splits for the chosen strategy, or `[]` while the input is invalid. */
+  splits: ComputedRef<Split[]>
   /** Time errors to show in the UI (hidden until a time field is edited). */
   visibleTimeErrors: ComputedRef<TimeValidationError[]>
   /** Custom-distance error to show in the UI (hidden until the user has typed a distance or a time). */
@@ -35,6 +47,9 @@ export interface PaceCalculator {
   selectDistance: (value: DistanceSelection) => void
   setCustomKm: (value: number | null) => void
   setTimePart: (field: keyof TimeParts, value: number | null) => void
+  selectStrategy: (value: Strategy) => void
+  /** @throws {PaceError} if the percentage is outside 0–10. */
+  setNegativePercent: (value: number) => void
 }
 
 /**
@@ -49,6 +64,8 @@ export function usePaceCalculator(initial: DistanceSelection = '10K'): PaceCalcu
   const hours = ref<number | null>(null)
   const minutes = ref<number | null>(null)
   const seconds = ref<number | null>(null)
+  const strategy = ref<Strategy>('even')
+  const negativePercent = ref(DEFAULT_NEGATIVE_PERCENT)
 
   const timeTouched = ref(false)
   const customTouched = ref(false)
@@ -82,6 +99,12 @@ export function usePaceCalculator(initial: DistanceSelection = '10K'): PaceCalcu
     }
   })
 
+  const splits = computed<Split[]>(() =>
+    result.value
+      ? generateSplits(result.value.distanceKm, result.value.totalSeconds, strategy.value, negativePercent.value)
+      : [],
+  )
+
   const visibleTimeErrors = computed<TimeValidationError[]>(() =>
     timeTouched.value ? timeErrors.value : [],
   )
@@ -106,18 +129,37 @@ export function usePaceCalculator(initial: DistanceSelection = '10K'): PaceCalcu
     timeTouched.value = true
   }
 
+  function selectStrategy(value: Strategy): void {
+    strategy.value = value
+  }
+
+  /**
+   * Programming-error guard: the UI only offers fixed 1–5% options, so an out-of-range value
+   * means a bug, not user input. If a free-text percentage is ever added, expose a
+   * `negativePercentError` computed instead of relying on this throw.
+   */
+  function setNegativePercent(value: number): void {
+    assertNegativePercent(value)
+    negativePercent.value = value
+  }
+
   return {
     selection: readonly(selection),
     customKm: readonly(customKm),
     hours: readonly(hours),
     minutes: readonly(minutes),
     seconds: readonly(seconds),
+    strategy: readonly(strategy),
+    negativePercent: readonly(negativePercent),
     distanceKm,
     result,
+    splits,
     visibleTimeErrors,
     visibleDistanceError,
     selectDistance,
     setCustomKm,
     setTimePart,
+    selectStrategy,
+    setNegativePercent,
   }
 }

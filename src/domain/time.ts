@@ -1,4 +1,4 @@
-import type { ValidationCode } from './errors'
+import { PaceError, type ValidationCode } from './errors'
 
 /** Upper limit for the hours field (sanity check for typos such as 9999 h). */
 export const MAX_HOURS = 99
@@ -54,6 +54,27 @@ export function validateTime(parts: TimeParts): TimeValidationError[] {
   }
 
   return errors
+}
+
+/**
+ * Formats a duration in seconds, rounded to the nearest second.
+ * - `clock` (default): always `hh:mm:ss`, e.g. `00:05:00`, `03:30:00`, `27:46:40`.
+ * - `compact`: `m:ss` under an hour (`5:00`), `h:mm:ss` from one hour (`1:02:03`).
+ * @throws {PaceError} if the duration is negative or not finite.
+ */
+export function formatDuration(totalSeconds: number, style: 'clock' | 'compact' = 'clock'): string {
+  if (!Number.isFinite(totalSeconds) || totalSeconds < 0) {
+    throw new PaceError('INVALID_DURATION', 'Duration must be a non-negative number.')
+  }
+  const rounded = Math.round(totalSeconds)
+  const hours = Math.floor(rounded / 3600)
+  const minutes = Math.floor((rounded % 3600) / 60)
+  const seconds = rounded % 60
+  const mm = String(minutes).padStart(2, '0')
+  const ss = String(seconds).padStart(2, '0')
+
+  if (style === 'clock') return `${String(hours).padStart(2, '0')}:${mm}:${ss}`
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${minutes}:${ss}`
 }
 
 function capitalize(text: string): string {

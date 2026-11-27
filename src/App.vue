@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import DistanceSelector from '@/components/DistanceSelector.vue'
 import PaceResult from '@/components/PaceResult.vue'
+import SplitTable from '@/components/SplitTable.vue'
+import StrategyToggle from '@/components/StrategyToggle.vue'
 import TimeInput from '@/components/TimeInput.vue'
 import { usePaceCalculator } from '@/composables/usePaceCalculator'
 
@@ -12,12 +14,17 @@ const {
   hours,
   minutes,
   seconds,
+  strategy,
+  negativePercent,
   result,
+  splits,
   visibleTimeErrors,
   visibleDistanceError,
   selectDistance,
   setCustomKm,
   setTimePart,
+  selectStrategy,
+  setNegativePercent,
 } = usePaceCalculator()
 </script>
 
@@ -33,7 +40,7 @@ const {
       </div>
     </header>
 
-    <main class="mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-5">
+    <main class="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-8 lg:grid-cols-5">
       <section
         class="space-y-8 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 lg:col-span-3"
         aria-label="Race details"
@@ -52,10 +59,20 @@ const {
           :errors="visibleTimeErrors"
           @update="setTimePart"
         />
+        <StrategyToggle
+          :strategy="strategy"
+          :negative-percent="negativePercent"
+          @update:strategy="selectStrategy"
+          @update:negative-percent="setNegativePercent"
+        />
       </section>
 
       <div class="rounded-2xl bg-slate-900 p-6 shadow-sm lg:col-span-2">
         <PaceResult :result="result" />
+      </div>
+
+      <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 lg:col-span-5">
+        <SplitTable :splits="splits" :strategy="strategy" />
       </div>
     </main>
   </div>
