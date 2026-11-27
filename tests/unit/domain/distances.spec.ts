@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   MAX_CUSTOM_DISTANCE_KM,
+  MIN_CUSTOM_DISTANCE_KM,
   RACE_DISTANCES,
   RACE_OPTIONS,
   validateCustomDistance,
@@ -24,8 +25,15 @@ describe('RACE_DISTANCES', () => {
 })
 
 describe('validateCustomDistance', () => {
-  it.each([0.0001, 0.1, 1, 15, 21.0975, 100, MAX_CUSTOM_DISTANCE_KM])('accepts %d km', (km) => {
+  it.each([MIN_CUSTOM_DISTANCE_KM, 0.1, 1, 15, 21.0975, 100, MAX_CUSTOM_DISTANCE_KM])('accepts %d km', (km) => {
     expect(validateCustomDistance(km)).toBeNull()
+  })
+
+  it.each([0.0009, 0.0001, 0.00004])('rejects %d km as too small', (km) => {
+    expect(validateCustomDistance(km)).toEqual({
+      code: 'DISTANCE_TOO_SMALL',
+      message: 'Distance must be at least 0.001 km.',
+    })
   })
 
   it.each([null, Number.NaN])('requires a value (%s)', (km) => {

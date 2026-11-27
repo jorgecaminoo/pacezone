@@ -42,32 +42,30 @@ Acceptance criteria:
   message and does not compute a result.
 - Results update without a page reload.
 
-#### US-02 — Even Split strategy
+#### US-02 — Split strategy and kilometer breakdown
 
 **As a** runner,
-**I want** a kilometer-by-kilometer plan where every kilometer is run at the same pace,
-**so that** I can keep a steady effort for the whole race.
+**I want** to choose between an Even Split or Negative Split strategy and view a
+kilometer-by-kilometer split breakdown table,
+**so that** I know my exact cumulative target time at every kilometer mark.
 
 Acceptance criteria:
 
-- One row per kilometer showing km number, split time and cumulative time.
-- The final partial kilometer (e.g. 0.0975 km in the Half, 0.195 km in the Marathon) is shown
-  as its own row with a proportional split.
-- The final cumulative time equals the target time (rounding drift ≤ 1 second).
+- Strategy toggle between **Even Split** (constant pace across all kilometers) and
+  **Negative Split** (first half slightly slower, second half faster, adding up to the exact
+  target finish time).
+- For Negative Split, the user picks how much faster the second half is (1–5% in the UI,
+  default 2%; the domain accepts 0–10% and rejects anything else). 0% gives the same result as
+  Even Split.
+- A clean, responsive table showing each kilometer mark, split pace (`m:ss /km`), split duration
+  and cumulative elapsed time (`hh:mm:ss`).
+- The final partial kilometer (0.0975 km in the Half, 0.195 km in the Marathon) is shown as its
+  own row with a proportional split.
+- No rounding drift: the split durations add up to the target time and the last cumulative
+  time equals it exactly.
 
-#### US-03 — Negative Split strategy
-
-**As a** runner,
-**I want** a plan where the second half is faster than the first,
-**so that** I save energy early and finish strong.
-
-Acceptance criteria:
-
-- The user can set the difference between halves as a percentage (default 2%, allowed 0–10%).
-- First-half kilometers are slower and second-half kilometers faster than the average pace.
-- The total time still equals the target time (rounding drift ≤ 1 second).
-- A percentage of 0% produces the same result as Even Split.
-- Out-of-range percentages show a validation error.
+> US-02 originally covered only Even Split, and Negative Split was a separate US-03. The two
+> were merged into this story when it was implemented.
 
 ### Backlog
 

@@ -11,7 +11,7 @@ strategies (**Even Split** and **Negative Split**) for 5K, 10K, Half Marathon (2
 Marathon (42.195 km). It runs **100% in the browser**: no backend, no accounts, no external APIs.
 
 Scope and user stories: [`docs/mvp-scope.md`](docs/mvp-scope.md).
-MVP = US-01, US-02 and US-03. US-04 (GPX elevation import) is backlog. Don't implement it unless asked.
+MVP = US-01 and US-02 (US-02 includes Even and Negative Split). US-04 (GPX elevation import) is backlog. Don't implement it unless asked.
 
 ## Stack
 

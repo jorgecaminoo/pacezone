@@ -9,9 +9,12 @@ export type ValidationCode =
   | 'SECONDS_OUT_OF_RANGE'
   | 'DISTANCE_REQUIRED'
   | 'DISTANCE_NOT_POSITIVE'
+  | 'DISTANCE_TOO_SMALL'
   | 'DISTANCE_TOO_LARGE'
   | 'INVALID_PACE'
   | 'INVALID_SPEED'
+  | 'INVALID_DURATION'
+  | 'NEGATIVE_PERCENT_OUT_OF_RANGE'
 
 /** Thrown by domain calculations when called with invalid input. */
 export class PaceError extends Error {
