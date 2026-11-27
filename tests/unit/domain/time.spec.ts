@@ -1,5 +1,36 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_HOURS, toTotalSeconds, validateTime } from '@/domain/time'
+import { MAX_HOURS, formatDuration, toTotalSeconds, validateTime } from '@/domain/time'
+
+describe('formatDuration', () => {
+  it.each([
+    [0, '00:00:00', '0:00'],
+    [59, '00:00:59', '0:59'],
+    [300, '00:05:00', '5:00'],
+    [3000, '00:50:00', '50:00'],
+    [3599, '00:59:59', '59:59'],
+    [3600, '01:00:00', '1:00:00'],
+    [3723, '01:02:03', '1:02:03'],
+    [12600, '03:30:00', '3:30:00'],
+    [100000, '27:46:40', '27:46:40'],
+  ])('formats %d s as %s (clock) and %s (compact)', (seconds, clock, compact) => {
+    expect(formatDuration(seconds)).toBe(clock)
+    expect(formatDuration(seconds, 'clock')).toBe(clock)
+    expect(formatDuration(seconds, 'compact')).toBe(compact)
+  })
+
+  it.each([
+    [59.5, '00:01:00', '1:00'],
+    [3599.5, '01:00:00', '1:00:00'],
+    [299.4, '00:04:59', '4:59'],
+  ])('rounds %d s to the nearest second without showing :60', (seconds, clock, compact) => {
+    expect(formatDuration(seconds)).toBe(clock)
+    expect(formatDuration(seconds, 'compact')).toBe(compact)
+  })
+
+  it.each([-1, Number.NaN, Number.POSITIVE_INFINITY])('rejects %s', (seconds) => {
+    expect(() => formatDuration(seconds)).toThrow(expect.objectContaining({ code: 'INVALID_DURATION' }))
+  })
+})
 
 describe('toTotalSeconds', () => {
   it.each([

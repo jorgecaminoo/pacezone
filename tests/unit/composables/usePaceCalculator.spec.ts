@@ -110,6 +110,66 @@ describe('usePaceCalculator', () => {
     })
   })
 
+  describe('split strategy', () => {
+    it('defaults to an even split at 2% and no splits while the input is empty', () => {
+      const calc = usePaceCalculator()
+      expect(calc.strategy.value).toBe('even')
+      expect(calc.negativePercent.value).toBe(2)
+      expect(calc.splits.value).toEqual([])
+    })
+
+    it('builds even splits once the time is valid', () => {
+      const calc = usePaceCalculator()
+      calc.setTimePart('minutes', 50)
+      expect(calc.splits.value).toHaveLength(10)
+      expect(calc.splits.value.map((s) => s.durationSeconds)).toEqual(Array(10).fill(300))
+    })
+
+    it('switches to a negative split and reacts to the percentage', () => {
+      const calc = usePaceCalculator()
+      calc.setTimePart('minutes', 50)
+      calc.selectStrategy('negative')
+      expect(calc.splits.value[0]!.durationSeconds).toBe(303)
+      calc.setNegativePercent(4)
+      expect(calc.negativePercent.value).toBe(4)
+      expect(calc.splits.value[0]!.durationSeconds).toBe(306)
+      expect(calc.splits.value.at(-1)!.cumulativeSeconds).toBe(3000)
+      calc.selectStrategy('even')
+      expect(calc.splits.value[0]!.durationSeconds).toBe(300)
+    })
+
+    it('rebuilds the splits when the distance changes, including partial km', () => {
+      const calc = usePaceCalculator()
+      calc.setTimePart('hours', 3)
+      calc.setTimePart('minutes', 30)
+      calc.selectDistance('MARATHON')
+      expect(calc.splits.value).toHaveLength(43)
+      expect(calc.splits.value.at(-1)!.endKm).toBe(42.195)
+    })
+
+    it('clears the splits when the input becomes invalid', () => {
+      const calc = usePaceCalculator()
+      calc.setTimePart('minutes', 50)
+      calc.setTimePart('seconds', 99)
+      expect(calc.splits.value).toEqual([])
+    })
+
+    it.each([0, 10])('accepts the %d% limit', (value) => {
+      const calc = usePaceCalculator()
+      calc.setTimePart('minutes', 50)
+      calc.selectStrategy('negative')
+      calc.setNegativePercent(value)
+      expect(calc.negativePercent.value).toBe(value)
+      expect(calc.splits.value.at(-1)!.cumulativeSeconds).toBe(3000)
+    })
+
+    it.each([-1, 10.5, Number.NaN])('rejects a negative-split percentage of %s and keeps the previous one', (value) => {
+      const calc = usePaceCalculator()
+      expect(() => calc.setNegativePercent(value)).toThrow(expect.objectContaining({ code: 'NEGATIVE_PERCENT_OUT_OF_RANGE' }))
+      expect(calc.negativePercent.value).toBe(2)
+    })
+  })
+
   describe('time validation', () => {
     it('shows the zero-time error after the user edits and clears the time', () => {
       const calc = usePaceCalculator()

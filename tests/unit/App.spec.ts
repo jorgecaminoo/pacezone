@@ -66,6 +66,44 @@ describe('App (US-01 pace calculator)', () => {
     expect(pace(wrapper)).toBe('—')
   })
 
+  describe('US-02 split strategy', () => {
+    it('shows a placeholder until the input is valid, then an even split table', async () => {
+      const wrapper = mount(App)
+      expect(wrapper.find('[data-testid="splits-empty"]').exists()).toBe(true)
+      await wrapper.get('[data-testid="time-minutes"]').setValue('50')
+      const rows = wrapper.findAll('[data-testid="split-row"]')
+      expect(rows).toHaveLength(10)
+      expect(rows[0]!.text()).toContain('00:05:00')
+      expect(wrapper.get('[data-testid="split-finish"]').text()).toBe('00:50:00')
+    })
+
+    it('Marathon 3:30:00 with a negative split ends at 42.195 km and 03:30:00', async () => {
+      const wrapper = mount(App)
+      await wrapper.get('[data-testid="distance-MARATHON"]').trigger('click')
+      await wrapper.get('[data-testid="time-hours"]').setValue('3')
+      await wrapper.get('[data-testid="time-minutes"]').setValue('30')
+      await wrapper.get('[data-testid="strategy-negative"]').trigger('change')
+
+      const rows = wrapper.findAll('[data-testid="split-row"]')
+      expect(rows).toHaveLength(43)
+      expect(rows[0]!.text()).toContain('5:02 /km')
+      expect(rows[41]!.text()).toContain('4:56 /km')
+      expect(rows[42]!.text()).toContain('42.195')
+      expect(rows[42]!.text()).toContain('03:30:00')
+      expect(wrapper.get('[data-testid="split-finish"]').text()).toBe('03:30:00')
+    })
+
+    it('changing the percentage updates the table but not the average pace', async () => {
+      const wrapper = mount(App)
+      await wrapper.get('[data-testid="time-minutes"]').setValue('50')
+      await wrapper.get('[data-testid="strategy-negative"]').trigger('change')
+      await wrapper.get('[data-testid="percent-4"]').trigger('change')
+      expect(wrapper.findAll('[data-testid="split-row"]')[0]!.text()).toContain('5:06')
+      expect(wrapper.get('[data-testid="result-pace"]').text()).toBe('5:00')
+      expect(wrapper.get('[data-testid="split-finish"]').text()).toBe('00:50:00')
+    })
+  })
+
   it('shows a validation message for a zero custom distance', async () => {
     const wrapper = mount(App)
     await wrapper.get('[data-testid="time-minutes"]').setValue('50')
