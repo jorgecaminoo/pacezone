@@ -1,3 +1,5 @@
+import type { ValidationCode } from './errors'
+
 /** Supported race distances, in kilometers. */
 export const RACE_DISTANCES = {
   '5K': 5,
@@ -20,3 +22,25 @@ export const RACE_OPTIONS: readonly RaceOption[] = [
   { id: 'HALF_MARATHON', label: 'Half Marathon', km: RACE_DISTANCES.HALF_MARATHON },
   { id: 'MARATHON', label: 'Marathon', km: RACE_DISTANCES.MARATHON },
 ]
+
+/** Upper limit for a custom distance, in km (sanity check for typos). */
+export const MAX_CUSTOM_DISTANCE_KM = 1000
+
+export interface DistanceValidationError {
+  code: Extract<ValidationCode, 'DISTANCE_REQUIRED' | 'DISTANCE_NOT_POSITIVE' | 'DISTANCE_TOO_LARGE'>
+  message: string
+}
+
+/** Validates a custom distance in km. Returns `null` when it is valid. */
+export function validateCustomDistance(km: number | null): DistanceValidationError | null {
+  if (km === null || Number.isNaN(km)) {
+    return { code: 'DISTANCE_REQUIRED', message: 'Enter a distance in km.' }
+  }
+  if (km <= 0) {
+    return { code: 'DISTANCE_NOT_POSITIVE', message: 'Distance must be greater than zero.' }
+  }
+  if (km > MAX_CUSTOM_DISTANCE_KM) {
+    return { code: 'DISTANCE_TOO_LARGE', message: `Distance must be ${MAX_CUSTOM_DISTANCE_KM} km or less.` }
+  }
+  return null
+}
